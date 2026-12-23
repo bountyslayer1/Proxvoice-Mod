@@ -53,8 +53,8 @@ public class ProxVoiceClient implements ClientModInitializer {
                     graphics.fill(x + 11, y + 5, x + 13, y + 9, green);
                     graphics.fill(x + 7, y + 9, x + 9, y + 12, green);
                     graphics.fill(x + 5, y + 12, x + 11, y + 14, green);
-                    graphics.drawString(Minecraft.getInstance().font,
-                            Component.translatable("hud.proxvoice.speaking"), x + 18, y + 3, green, true);
+                    graphics.text(Minecraft.getInstance().font,
+                            Component.translatable("hud.proxvoice.speaking"), x + 18, y + 3, green);
                 });
 
         ClientPlayNetworking.registerGlobalReceiver(Packets.Voice.TYPE,
@@ -73,8 +73,8 @@ public class ProxVoiceClient implements ClientModInitializer {
                 return;
             }
             Audio.talkHeld = talk.isDown();
-            if (settings.consumeClick() && client.screen == null) {
-                client.setScreen(new VoiceSettingsScreen(null));
+            if (settings.consumeClick()) {
+                client.gui.setScreen(new VoiceSettingsScreen(null));
             }
             while (mode.consumeClick()) {
                 Audio.openMic = !Audio.openMic;

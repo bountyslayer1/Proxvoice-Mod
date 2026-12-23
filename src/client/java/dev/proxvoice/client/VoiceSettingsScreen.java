@@ -2,7 +2,7 @@ package dev.proxvoice.client;
 
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -56,7 +56,7 @@ public class VoiceSettingsScreen extends Screen {
         });
 
         addRenderableWidget(Button.builder(Component.translatable("gui.done"),
-                        button -> minecraft.setScreen(parent))
+                        button -> minecraft.gui.setScreen(parent))
                 .bounds(x, nextY + 4, buttonWidth, 20).build());
     }
 
@@ -105,8 +105,9 @@ public class VoiceSettingsScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 25, 0xFFFFFF);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        extractBackground(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.centeredText(font, title, width / 2, 25, 0xFFFFFF);
     }
 }
