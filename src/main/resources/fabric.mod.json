@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "proxvoice",
+  "version": "1.0.0",
+  "name": "Proximity Voice",
+  "description": "Proximity voice chat with cave echo, wall muffling, voice changer and mobs that hear you.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.proxvoice.ProxVoice"],
+    "client": ["dev.proxvoice.client.ProxVoiceClient"]
+  },
+  "depends": { "fabricloader": ">=0.19", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
+}
