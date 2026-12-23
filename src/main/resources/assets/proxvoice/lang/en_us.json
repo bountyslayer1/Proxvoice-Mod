@@ -3,5 +3,19 @@
   "key.proxvoice.mode": "Voice: Push to talk / Open mic",
   "key.proxvoice.effect": "Voice: Change voice",
   "key.proxvoice.mute": "Voice: Mute mic",
-  "key.proxvoice.test": "Voice: Hear yourself (test)"
+  "key.proxvoice.test": "Voice: Hear yourself (test)",
+  "key.proxvoice.settings": "Voice: Open settings",
+  "screen.proxvoice.settings": "Proxvoice Settings",
+  "option.proxvoice.mode": "Microphone mode: %s",
+  "option.proxvoice.effect": "Voice effect: %s",
+  "option.proxvoice.pitch": "Voice pitch: %s%%",
+  "option.proxvoice.sensitivity": "Mic sensitivity: %s%%",
+  "option.proxvoice.volume": "Voice volume: %s%%",
+  "option.proxvoice.mute": "Microphone: %s",
+  "option.proxvoice.indicator": "Speaking indicator: %s",
+  "value.proxvoice.open_mic": "Open mic",
+  "value.proxvoice.push_to_talk": "Push to talk",
+  "value.proxvoice.on": "On",
+  "value.proxvoice.off": "Off",
+  "hud.proxvoice.speaking": "Speaking"
 }

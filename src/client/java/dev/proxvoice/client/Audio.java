@@ -19,7 +19,8 @@ public final class Audio {
     private static final AudioFormat STEREO = new AudioFormat(16000, 16, 2, true, false);
 
     public static volatile boolean talkHeld, openMic, muted, inWorld;
-    public static volatile int effect;
+    public static volatile boolean talking, showIndicator = true;
+    public static volatile int effect, pitchPercent = 100, micSensitivityPercent = 100, voiceVolumePercent = 100;
     public static volatile String error;
 
     public static final class Speaker {
@@ -65,28 +66,32 @@ public final class Audio {
                 short[] pcm = new short[N];
                 for (int i = 0; i < N; i++) pcm[i] = (short) ((raw[i * 2] & 255) | (raw[i * 2 + 1] << 8));
 
+                float sensitivity = micSensitivityPercent / 100.0f;
+                for (int i = 0; i < N; i++) pcm[i] = clip(pcm[i] * sensitivity);
                 if (Adpcm.loudness(pcm) > 700) hangover = 20;
                 else if (hangover > 0) hangover--;
-                boolean talking = !muted && inWorld && (openMic ? hangover > 0 : talkHeld);
+                boolean shouldTalk = !muted && inWorld && (openMic ? hangover > 0 : talkHeld);
+                talking = shouldTalk;
 
                 int fx = effect;
+                double ratio = pitchPercent / 100.0 * (fx == 1 ? 0.75 : fx == 2 ? 1.5 : 1);
                 for (int i = 0; i < N; i++) {
                     history[written & 2047] = pcm[i];
-                    if (fx == 1 || fx == 2) {
+                    if (Math.abs(ratio - 1) > 0.001) {
                         // pitch shift: two read heads that fade into each other
-                        double ratio = fx == 1 ? 0.75 : 1.5;
                         phase = (phase + (1 - ratio) / 800 + 1) % 1;
                         double a = tap(history, written, phase * 800);
                         double b = tap(history, written, ((phase + 0.5) % 1) * 800);
                         double fade = Math.sin(Math.PI * phase);
                         pcm[i] = clip(a * fade * fade + b * (1 - fade * fade));
-                    } else if (fx == 3) {
+                    }
+                    if (fx == 3) {
                         wave += 2 * Math.PI * 70 / 16000;
                         pcm[i] = clip(pcm[i] * Math.sin(wave) * 1.6);
                     }
                     written++;
                 }
-                if (talking) send.accept(Adpcm.encode(pcm));
+                if (shouldTalk) send.accept(Adpcm.encode(pcm));
             }
         } catch (Exception e) {
             error = "No microphone: " + e.getMessage();
@@ -110,8 +115,9 @@ public final class Audio {
                     short[] frame;
                     synchronized (s.frames) { frame = s.frames.poll(); }
                     if (frame == null) frame = silence;
-                    float left = s.gain * Math.min(1, 1 - s.pan);
-                    float right = s.gain * Math.min(1, 1 + s.pan);
+                    float volume = voiceVolumePercent / 100.0f;
+                    float left = s.gain * volume * Math.min(1, 1 - s.pan);
+                    float right = s.gain * volume * Math.min(1, 1 + s.pan);
                     for (int i = 0; i < N; i++) {
                         float x = frame[i];
                         s.low += (x - s.low) * (s.muffled ? 0.12f : 1f);

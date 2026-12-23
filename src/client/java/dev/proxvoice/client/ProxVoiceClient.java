@@ -8,10 +8,12 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -36,6 +38,24 @@ public class ProxVoiceClient implements ClientModInitializer {
         KeyMapping voice = key("effect", SDLScancode.SDL_SCANCODE_N);
         KeyMapping mute = key("mute", SDLScancode.SDL_SCANCODE_M);
         KeyMapping test = key("test", SDLScancode.SDL_SCANCODE_J);
+        KeyMapping settings = key("settings", SDLScancode.SDL_SCANCODE_O);
+
+        VoiceSettings.load(Minecraft.getInstance().gameDirectory.toPath());
+
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("proxvoice", "voice_indicator"),
+                (graphics, tickCounter) -> {
+                    if (!Audio.showIndicator || !Audio.talking) return;
+                    int x = 12, y = 12;
+                    int green = 0xFF55FF55;
+                    graphics.fill(x - 4, y - 4, x + 84, y + 18, 0x99000000);
+                    graphics.fill(x + 5, y, x + 11, y + 9, green);
+                    graphics.fill(x + 3, y + 5, x + 5, y + 9, green);
+                    graphics.fill(x + 11, y + 5, x + 13, y + 9, green);
+                    graphics.fill(x + 7, y + 9, x + 9, y + 12, green);
+                    graphics.fill(x + 5, y + 12, x + 11, y + 14, green);
+                    graphics.drawString(Minecraft.getInstance().font,
+                            Component.translatable("hud.proxvoice.speaking"), x + 18, y + 3, green, true);
+                });
 
         ClientPlayNetworking.registerGlobalReceiver(Packets.Voice.TYPE,
                 (packet, context) -> Audio.receive(packet.speaker(), packet.audio()));
@@ -49,19 +69,26 @@ public class ProxVoiceClient implements ClientModInitializer {
             Audio.inWorld = client.player != null;
             if (client.player == null) {
                 Audio.SPEAKERS.clear();
+                Audio.talking = false;
                 return;
             }
             Audio.talkHeld = talk.isDown();
+            if (settings.consumeClick() && client.screen == null) {
+                client.setScreen(new VoiceSettingsScreen(null));
+            }
             while (mode.consumeClick()) {
                 Audio.openMic = !Audio.openMic;
+                VoiceSettings.save(client.gameDirectory.toPath());
                 say(client, Audio.openMic ? "Open mic" : "Push to talk");
             }
             while (voice.consumeClick()) {
                 Audio.effect = (Audio.effect + 1) % Audio.EFFECTS.length;
+                VoiceSettings.save(client.gameDirectory.toPath());
                 say(client, "Voice: " + Audio.EFFECTS[Audio.effect]);
             }
             while (mute.consumeClick()) {
                 Audio.muted = !Audio.muted;
+                VoiceSettings.save(client.gameDirectory.toPath());
                 say(client, Audio.muted ? "Mic muted" : "Mic on");
             }
             while (test.consumeClick()) {
